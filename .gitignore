@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+private_media/
+staticfiles/
+.venv/
+.coverage
+htmlcov/
+celerybeat-schedule*

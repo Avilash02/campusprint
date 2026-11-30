@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Shop details{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="mb-1">Shop details</h1>
+  <p class="text-muted">Shown to students when they choose a shop. Name and location are managed by the administrator.</p>
+  <div class="card"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "components/field.html" with field=form.description %}
+      <div class="row">
+        <div class="col-sm-6">{% include "components/field.html" with field=form.contact_phone %}</div>
+        <div class="col-sm-6">{% include "components/field.html" with field=form.contact_email %}</div>
+        <div class="col-sm-4">{% include "components/field.html" with field=form.opening_days %}</div>
+        <div class="col-6 col-sm-4">{% include "components/field.html" with field=form.opening_time %}</div>
+        <div class="col-6 col-sm-4">{% include "components/field.html" with field=form.closing_time %}</div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

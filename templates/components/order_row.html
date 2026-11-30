@@ -1,0 +1,11 @@
+{% load ui %}
+<a class="list-row" href="{{ href }}">
+  <div class="min-w-0">
+    <div class="fw-semibold">{{ o.order_number }}</div>
+    <div class="small text-muted text-truncate">{{ o.shop.name }} · {{ o.submitted_at|date:"d M, g:i A" }}</div>
+  </div>
+  <div class="text-end flex-shrink-0">
+    {% status_badge o.status o.get_status_display %}
+    <div class="small text-muted mt-1 tabular">{{ o.amount_due|money }}</div>
+  </div>
+</a>

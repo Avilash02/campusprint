@@ -1,0 +1,25 @@
+{% load ui %}
+{# Shared list of documents with settings and page instructions. Set can_download. #}
+{% for d in documents %}
+  <div class="doc-row align-items-start">
+    {% if d.is_available %}<img class="thumb" src="{% url 'documents:preview' d.pk %}" alt="" loading="lazy">{% else %}<div class="thumb d-grid" style="place-items:center"><i data-lucide="file-x" class="text-muted"></i></div>{% endif %}
+    <div class="flex-grow-1 min-w-0">
+      <div class="fw-semibold text-truncate">{{ d.original_name }}</div>
+      {% with s=d.settings %}
+      <div class="small text-muted">
+        {{ d.page_count }} page{{ d.page_count|pluralize }} in file · {{ s.copies }} cop{{ s.copies|pluralize:"y,ies" }} · {{ s.get_paper_size_display }} ·
+        {% if s.double_sided %}Double-sided{% else %}Single-sided{% endif %}{% if s.binding != "none" %} · {{ s.get_binding_display }}{% endif %}
+      </div>
+      <div class="d-flex flex-wrap gap-1 mt-1">
+        {% for pi in s.page_instructions.all %}
+          <span class="status {% if pi.is_colour %}status-primary{% else %}status-neutral{% endif %}">{{ pi }}</span>
+        {% endfor %}
+      </div>
+      {% endwith %}
+      {% if not d.is_available %}<div class="small text-muted mt-1">File deleted under the retention policy.</div>{% endif %}
+    </div>
+    {% if can_download and d.is_available %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'documents:download' d.pk %}" aria-label="Download {{ d.original_name }}"><i data-lucide="download" class="icon-sm"></i></a>
+    {% endif %}
+  </div>
+{% endfor %}

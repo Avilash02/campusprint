@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Complaint{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <a class="small text-muted text-decoration-none" href="{% url 'dashboard:admin_complaints' %}"><i data-lucide="arrow-left" class="icon-sm"></i> Complaints</a>
+  <div class="d-flex justify-content-between align-items-start mt-2 mb-3"><h1 class="mb-0">{{ c.subject }}</h1>{% status_badge c.status c.get_status_display %}</div>
+  <div class="card mb-3"><div class="card-body">
+    <dl class="dl-grid mb-3"><dt>Student</dt><dd>{{ c.student.usn }} · {{ c.student }} ({{ c.student.email }})</dd>
+      {% if c.order %}<dt>Order</dt><dd><a href="{% url 'dashboard:admin_order' c.order.order_number %}">{{ c.order.order_number }}</a> · {{ c.order.shop.name }}</dd>{% endif %}
+      <dt>Received</dt><dd>{{ c.created_at|date:"d M Y, g:i A" }}</dd></dl>
+    <p class="mb-0">{{ c.message|linebreaksbr }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <form method="post">{% csrf_token %}
+      {% for f in form %}{% include "components/field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Save &amp; notify student</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

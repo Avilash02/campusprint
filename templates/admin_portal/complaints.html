@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Complaints{% endblock %}
+{% block content %}
+<h1 class="mb-3">Complaints</h1>
+<div class="seg-tabs">
+  {% for v, l in statuses %}<a href="?status={{ v }}" class="{% if status == v %}active{% endif %}">{{ l }}</a>{% endfor %}
+  <a href="?status=all" class="{% if status == 'all' %}active{% endif %}">All</a>
+</div>
+<div class="card">
+  {% for c in complaints %}
+    <a class="list-row" href="{% url 'dashboard:admin_complaint' c.pk %}">
+      <div class="min-w-0"><div class="fw-semibold">{{ c.subject }}</div><div class="small text-muted">{{ c.student }}{% if c.order %} · {{ c.order.order_number }}{% endif %} · {{ c.created_at|date:"d M Y" }}</div></div>
+      {% status_badge c.status c.get_status_display %}
+    </a>
+  {% empty %}{% include "components/empty.html" with icon="check-circle-2" title="Nothing here" text="No complaints in this list." %}{% endfor %}
+</div>
+{% endblock %}

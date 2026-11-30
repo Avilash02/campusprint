@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ order.order_number }}{% endblock %}
+{% block content %}
+<a class="small text-muted text-decoration-none" href="{% url 'dashboard:admin_orders' %}"><i data-lucide="arrow-left" class="icon-sm"></i> All orders</a>
+<div class="d-flex justify-content-between align-items-start mt-2 mb-3">
+  <div><h1 class="mb-1">{{ order.order_number }}</h1><div class="small text-muted">{{ order.student.usn }} · {{ order.student }} · {{ order.shop.name }}</div></div>
+  {% status_badge order.status order.get_status_display %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-header">Documents</div>
+      <div class="card-body py-1">{% include "orders/_documents.html" with can_download=False %}</div>
+      <div class="card-body pt-0 small text-muted">Administrators see document details only; files are private to the student and the shop.</div>
+    </div>
+    <div class="card"><div class="card-header">History</div><div class="card-body">{% include "orders/_history.html" with show_actor=True %}</div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <dl class="dl-grid">
+        <dt>Price</dt><dd class="tabular">{{ order.amount_due|money }}</dd>
+        <dt>Payment</dt><dd>{{ order.get_payment_method_display }} · {% status_badge order.payment.status order.payment.get_status_display %}</dd>
+        <dt>Student</dt><dd>{{ order.student.email }}</dd>
+        {% if order.rejection_reason %}<dt>Rejected</dt><dd>{{ order.rejection_reason }}</dd>{% endif %}
+      </dl>
+    </div></div>
+    {% if price_changes %}
+    <div class="card mb-3"><div class="card-header">Price changes by shop</div>
+      {% for q in price_changes %}<div class="list-row"><div><div class="tabular fw-semibold">{{ q.amount|money }}</div><div class="small text-muted">{{ q.note }} · estimate was {{ q.system_estimate|money }}</div></div><span class="small text-muted">{{ q.created_at|date:"d M, g:i A" }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="card"><div class="card-header">Payment transactions</div>
+      {% for t in transactions %}<div class="list-row"><div><div>{{ t.get_kind_display }}</div><div class="small text-muted">{% if t.recorded_by %}{{ t.recorded_by }}{% endif %}{% if t.reference %} · {{ t.reference }}{% endif %}</div></div><span class="tabular">{{ t.amount|money }}</span></div>
+      {% empty %}<div class="card-body small text-muted">No transactions recorded.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

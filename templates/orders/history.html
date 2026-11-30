@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="mb-3">My orders</h1>
+  <div class="seg-tabs">
+    <a href="?show=all" class="{% if show == 'all' %}active{% endif %}">All</a>
+    <a href="?show=active" class="{% if show == 'active' %}active{% endif %}">Active</a>
+    <a href="?show=past" class="{% if show == 'past' %}active{% endif %}">Past</a>
+  </div>
+  <div class="card">
+    {% for o in page %}
+      {% url 'orders:detail' o.order_number as href %}
+      {% include "components/order_row.html" with o=o href=href %}
+    {% empty %}
+      {% include "components/empty.html" with icon="inbox" title="No orders here" text="Start a new print order from the home page." %}
+    {% endfor %}
+    {% include "components/pagination.html" %}
+  </div>
+</div></div>
+{% endblock %}

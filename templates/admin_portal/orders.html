@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}All orders{% endblock %}
+{% block content %}
+<h1 class="mb-3">All orders</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-4"><input class="form-control" type="search" name="q" value="{{ f.q }}" placeholder="Order no., USN or email" aria-label="Search"></div>
+  <div class="col-sm-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if f.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-sm-3"><select class="form-select" name="shop" aria-label="Shop"><option value="">All shops</option>{% for s in shops %}<option value="{{ s.pk }}" {% if f.shop == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div class="col-sm-2 d-grid"><button class="btn btn-outline-secondary" type="submit" data-no-lock>Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Order</th><th>Student</th><th>Shop</th><th>Status</th><th class="text-end">Amount</th><th>Payment</th><th>Submitted</th></tr></thead>
+  <tbody>
+  {% for o in page %}
+    <tr>
+      <td><a class="fw-semibold" href="{% url 'dashboard:admin_order' o.order_number %}">{{ o.order_number }}</a></td>
+      <td><span class="fw-semibold">{{ o.student.usn }}</span> <span class="small text-muted">{{ o.student }}</span></td><td>{{ o.shop.name }}</td>
+      <td>{% status_badge o.status o.get_status_display %}</td>
+      <td class="text-end tabular">{{ o.amount_due|money }}</td>
+      <td>{% status_badge o.payment.status o.payment.get_status_display %}</td>
+      <td class="small text-muted">{{ o.submitted_at|date:"d M, g:i A" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7">{% include "components/empty.html" with icon="inbox" title="No matching orders" %}</td></tr>{% endfor %}
+  </tbody>
+</table></div>{% include "components/pagination.html" %}</div>
+{% endblock %}

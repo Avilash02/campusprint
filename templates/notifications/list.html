@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Notifications</h1>
+    {% if unread_notification_count %}
+      <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Mark all as read</button></form>
+    {% endif %}
+  </div>
+  <div class="card">
+    {% for n in page %}
+      <form method="post" action="{% url 'notifications:open' n.pk %}" class="m-0">{% csrf_token %}
+        <button class="list-row w-100 border-0 bg-transparent text-start" type="submit">
+          <div class="d-flex gap-3 align-items-start">
+            {% if not n.is_read %}<span class="notice-dot mt-2" aria-label="Unread"></span>{% else %}<span style="width:8px"></span>{% endif %}
+            <div>
+              <div class="{% if not n.is_read %}fw-semibold{% endif %}">{{ n.title }}</div>
+              {% if n.message %}<div class="small text-muted">{{ n.message }}</div>{% endif %}
+            </div>
+          </div>
+          <span class="small text-muted text-nowrap">{{ n.created_at|timesince }} ago</span>
+        </button>
+      </form>
+    {% empty %}
+      {% include "components/empty.html" with icon="bell" title="No notifications yet" text="Updates about your orders will appear here." %}
+    {% endfor %}
+    {% include "components/pagination.html" %}
+  </div>
+</div></div>
+{% endblock %}

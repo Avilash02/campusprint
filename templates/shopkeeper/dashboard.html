@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Orders · {{ shop.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">{{ shop.name }}</h1>
+  <form method="post" action="{% url 'shopkeeper:availability' %}" class="d-flex align-items-center gap-2">{% csrf_token %}
+    <input type="hidden" name="availability_note" value="">
+    {% if shop.is_accepting_orders %}
+      <span class="status status-success">Open</span>
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Pause orders</button>
+    {% else %}
+      <input type="hidden" name="is_accepting_orders" value="on">
+      <span class="status status-danger">Paused</span>
+      <button class="btn btn-sm btn-primary" type="submit">Open again</button>
+    {% endif %}
+  </form>
+</div>
+
+{% if not has_pricing %}<div class="alert alert-warning">Set your prices before students can order. <a href="{% url 'shopkeeper:pricing' %}">Set prices</a></div>{% endif %}
+
+<div class="alert alert-info d-none d-flex justify-content-between align-items-center" data-poll-summary="{% url 'shopkeeper:summary' %}" data-latest="{{ latest_number|default:'' }}">
+  <span><strong data-new-count></strong> new order(s) waiting.</span>
+  <a class="btn btn-sm btn-primary" href="?tab=new">Show</a>
+</div>
+
+<div class="small text-muted mb-2">Today: {{ stats.received }} received · {{ stats.completed }} collected · {{ stats.collected|money }} cash</div>
+
+<div class="seg-tabs">
+  {% for t in tabs %}<a href="?tab={{ t.key }}" class="{% if t.key == tab %}active{% endif %}">{{ t.label }} <span class="count">{{ t.count }}</span></a>{% endfor %}
+</div>
+
+{% if tab == "done" %}
+  <form class="mb-3" method="get"><input type="hidden" name="tab" value="done">
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search USN, order no. or name" aria-label="Search orders">
+  </form>
+{% endif %}
+
+<div class="card">
+  {% for row in orders %}{% with o=row.o %}
+    <div class="list-row flex-column flex-md-row align-items-stretch align-items-md-center">
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <a class="fw-semibold text-decoration-none" href="{% url 'shopkeeper:order' o.order_number %}">{{ o.order_number }}</a>
+          <span class="small"><strong>{{ o.student.usn }}</strong> <span class="text-muted">· {{ o.student }} · {{ o.submitted_at|timesince }} ago</span></span>
+          {% if tab == "done" %}{% status_badge o.status o.get_status_display %}{% endif %}
+        </div>
+        {% for doc, line in row.files %}
+          <div class="small mt-1 d-flex align-items-center gap-2">
+            {% if doc.is_available %}<a href="{% url 'documents:download' doc.pk %}" class="text-decoration-none" title="Download {{ doc.original_name }}"><i data-lucide="download" class="icon-sm"></i> <span class="text-truncate">{{ doc.original_name|truncatechars:32 }}</span></a>{% else %}<span class="text-muted">{{ doc.original_name|truncatechars:32 }}</span>{% endif %}
+            <span class="text-muted">· {{ line }}</span>
+          </div>
+        {% endfor %}
+        {% if o.instructions %}<div class="small mt-1"><i data-lucide="message-square" class="icon-sm text-muted"></i> {{ o.instructions|truncatechars:120 }}</div>{% endif %}
+      </div>
+      <div class="d-flex align-items-center gap-3 mt-2 mt-md-0 flex-shrink-0">
+        <span class="fw-semibold tabular">{{ o.amount_due|money }}</span>
+        {% if row.action %}
+          <form method="post" action="{% url 'shopkeeper:action' o.order_number row.action.0 %}" class="flex-grow-1">{% csrf_token %}
+            <input type="hidden" name="back" value="{{ request.get_full_path }}">
+            <button class="btn {% if row.action.0 == 'collected' %}btn-success{% else %}btn-primary{% endif %} w-100" type="submit" style="min-width:140px">{{ row.action.1 }}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% endwith %}{% empty %}
+    {% include "components/empty.html" with icon="inbox" title="Nothing here" text="Orders will appear here automatically." %}
+  {% endfor %}
+</div>
+{% endblock %}

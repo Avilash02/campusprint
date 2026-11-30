@@ -1,0 +1,7 @@
+<ul class="history">
+  {% for h in history %}
+    <li><span class="fw-semibold">{{ h.get_to_status_display }}</span>
+      <span class="text-muted small">· {{ h.created_at|date:"d M, g:i A" }}{% if h.changed_by and show_actor %} · {{ h.changed_by }}{% endif %}</span>
+      {% if h.note %}<div class="small text-muted">{{ h.note }}</div>{% endif %}</li>
+  {% endfor %}
+</ul>

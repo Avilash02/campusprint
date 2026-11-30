@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+  <h1 class="mb-0">Overview</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_central_qr' %}"><i data-lucide="qr-code"></i> Campus QR</a>
+    <a class="btn btn-primary" href="{% url 'dashboard:admin_shop_new' %}"><i data-lucide="plus"></i> Add shop</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card stat"><div class="value">{{ stats.active }}</div><div class="label">Orders in progress</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat"><div class="value">{{ stats.completed }}</div><div class="label">Orders collected</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat"><div class="value">{{ stats.students }}</div><div class="label">Students</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat"><div class="value tabular">{{ stats.revenue|money }}</div><div class="label">Payments received</div></div></div>
+</div>
+{% if stats.open_complaints %}<div class="alert alert-warning d-flex justify-content-between align-items-center">{{ stats.open_complaints }} complaint{{ stats.open_complaints|pluralize }} need attention. <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:admin_complaints' %}">Review</a></div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-header">Shops</div>
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Shop</th><th>Status</th><th class="text-end">Active</th><th class="text-end">Done</th></tr></thead>
+        <tbody>{% for s in shops %}<tr>
+          <td><a href="{% url 'dashboard:admin_shop_edit' s.pk %}">{{ s.name }}</a></td>
+          <td>{% if not s.is_active %}<span class="status status-neutral">Deactivated</span>{% elif s.is_accepting_orders %}<span class="status status-success">Open</span>{% else %}<span class="status status-warning">Paused</span>{% endif %}</td>
+          <td class="text-end tabular">{{ s.active_orders }}</td><td class="text-end tabular">{{ s.completed_orders }}</td></tr>
+        {% empty %}<tr><td colspan="4">{% include "components/empty.html" with icon="store" title="No shops yet" %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-header d-flex justify-content-between"><span>Latest orders</span><a class="small fw-normal" href="{% url 'dashboard:admin_orders' %}">All orders</a></div>
+      {% for o in recent %}
+        {% url 'dashboard:admin_order' o.order_number as href %}
+        {% include "components/order_row.html" with o=o href=href %}
+      {% empty %}{% include "components/empty.html" with icon="inbox" title="No orders yet" %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

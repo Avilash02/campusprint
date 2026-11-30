@@ -1,0 +1,63 @@
+# CampusPrint stack: web (Django + Gunicorn), Celery worker & beat, PostgreSQL, Redis.
+# Copy .env.example to .env and fill in real values before starting.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-campusprint}
+      POSTGRES_USER: ${POSTGRES_USER:-campusprint}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-campusprint}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-campusprint}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-campusprint}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - private_media:/data/private_media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: celery -A config worker --loglevel=info
+    env_file: .env
+    environment:
+      RUN_MIGRATIONS: "0"
+      DATABASE_URL: postgres://${POSTGRES_USER:-campusprint}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-campusprint}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - private_media:/data/private_media
+    depends_on: [web]
+    restart: unless-stopped
+
+  beat:
+    build: .
+    command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    env_file: .env
+    environment:
+      RUN_MIGRATIONS: "0"
+      DATABASE_URL: postgres://${POSTGRES_USER:-campusprint}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-campusprint}
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [web]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  private_media:

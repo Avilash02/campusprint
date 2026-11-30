@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ shop.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-sm-9 col-md-6 col-lg-5">
+  <div class="card card-elevated"><div class="card-body text-center p-4">
+    <div class="small-caps mb-2">You’re ordering from</div>
+    <h1 class="mb-1">{{ shop.name }}</h1>
+    <p class="text-muted"><i data-lucide="map-pin" class="icon-sm"></i> {{ shop.location }}</p>
+    {% if not shop.can_take_orders %}<div class="alert alert-warning small">This shop isn’t taking orders right now{% if shop.availability_note %}: {{ shop.availability_note }}{% endif %}. You can still choose another shop.</div>{% endif %}
+    <div class="d-grid gap-2 mt-4">
+      <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}?next={{ next|urlencode }}">Create account &amp; continue</a>
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}?next={{ next|urlencode }}">Log in</a>
+    </div>
+  </div></div>
+</div></div>
+{% endblock %}

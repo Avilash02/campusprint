@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}New print order{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="mb-3">New print order</h1>
+
+  {# ---------- 1. Files ---------- #}
+  <div class="card mb-3">
+    <div class="card-header">1. Your files</div>
+    <div class="card-body">
+      <form id="upload-form" method="post" enctype="multipart/form-data" action="{% url 'orders:upload' %}" data-max-mb="{{ MAX_UPLOAD_MB }}" data-no-lock>
+        {% csrf_token %}
+        <div class="dropzone position-relative {% if rows %}py-3{% endif %}" tabindex="0" role="button" aria-label="Choose files to upload">
+          <div class="text-primary mb-1"><i data-lucide="upload-cloud" class="icon-lg"></i></div>
+          <div class="fw-semibold">{% if rows %}Add more files{% else %}Tap to choose files{% endif %}</div>
+          <div class="small text-muted">PDF, JPG or PNG · up to {{ MAX_UPLOAD_MB }} MB</div>
+          {{ upload_form.files }}
+        </div>
+        <div class="progress d-none mt-2" style="height:6px" role="progressbar" aria-label="Upload progress"><div id="upload-progress" class="progress-bar" style="width:0%"></div></div>
+        <div id="upload-status" class="small mt-2" aria-live="polite"></div>
+        <noscript><button class="btn btn-soft mt-2" type="submit">Upload</button></noscript>
+      </form>
+
+      {% for r in rows %}
+        <div class="doc-row">
+          <a href="{% url 'documents:preview' r.doc.pk %}" target="_blank" rel="noopener" aria-label="Preview {{ r.doc.original_name }}">
+            <img class="thumb" src="{% url 'documents:preview' r.doc.pk %}" alt="" loading="lazy"></a>
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold text-truncate">{{ r.doc.original_name }}</div>
+            <div class="small text-muted">{{ r.doc.page_count }} page{{ r.doc.page_count|pluralize }}</div>
+            <div class="small text-danger {% if not r.error %}d-none{% endif %}" data-doc-error="{{ r.doc.pk }}">{{ r.error|default:"" }}</div>
+          </div>
+          <form method="post" action="{% url 'orders:remove_document' r.doc.pk %}">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove {{ r.doc.original_name }}"><i data-lucide="x" class="icon-sm"></i></button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if rows %}
+  <form id="order-form" method="post" novalidate data-prices-url="{% url 'orders:prices' %}" data-persist="cp-order-{{ draft.pk }}" {% if request.method == "GET" %}data-restore{% endif %}>
+    {% csrf_token %}
+    {% include "components/form_errors.html" %}
+
+    {# ---------- 2. Settings ---------- #}
+    <div class="card mb-3">
+      <div class="card-header">2. How to print</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-4">
+            <label class="form-label" for="{{ form.copies.id_for_label }}">Copies</label>
+            {{ form.copies }}
+            {% for e in form.copies.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-8">
+            <span class="form-label d-block">Sides</span>
+            <div class="choice-group" role="radiogroup" aria-label="Sides">
+              {% for r in form.double_sided %}<div class="choice">{{ r.tag }}<label for="{{ r.id_for_label }}">{% if r.data.value == "True" %}Both{% else %}One side{% endif %}</label></div>{% endfor %}
+            </div>
+          </div>
+          <div class="col-12">
+            <span class="form-label d-block">Colour</span>
+            <div class="choice-group" role="radiogroup" aria-label="Colour" data-colour-mode>
+              {% for r in form.colour_mode %}<div class="choice">{{ r.tag }}<label for="{{ r.id_for_label }}">{{ r.choice_label }}</label></div>{% endfor %}
+            </div>
+          </div>
+          <div class="col-12 {% if form.colour_mode.value != 'custom' %}d-none{% endif %}" data-colour-pages>
+            {% for r in rows %}
+              <label class="form-label" for="colour_{{ r.doc.pk }}">Colour pages{% if rows|length > 1 %} in <em>{{ r.doc.original_name|truncatechars:30 }}</em>{% endif %}</label>
+              <input class="form-control mb-1" id="colour_{{ r.doc.pk }}" name="colour_{{ r.doc.pk }}" value="{{ r.colour_pages }}" placeholder="e.g. 1, 4-6" inputmode="numeric">
+            {% endfor %}
+            <div class="form-text">Other pages print in black &amp; white.</div>
+          </div>
+        </div>
+
+        <details class="mt-3" {% if has_page_options or form.paper_size.value != 'A4' or form.binding.value != 'none' or form.instructions.value %}open{% endif %}>
+          <summary class="small fw-semibold text-primary" style="cursor:pointer">More options</summary>
+          <div class="row g-3 mt-1">
+            {% for r in rows %}
+              <div class="col-12">
+                <label class="form-label" for="range_{{ r.doc.pk }}">Pages to print{% if rows|length > 1 %} in <em>{{ r.doc.original_name|truncatechars:30 }}</em>{% endif %}</label>
+                <input class="form-control" id="range_{{ r.doc.pk }}" name="range_{{ r.doc.pk }}" value="{{ r.page_range }}" placeholder="All {{ r.doc.page_count }} pages (or e.g. 1-10, 15)" inputmode="numeric">
+              </div>
+            {% endfor %}
+            <div class="col-6">{% include "components/field.html" with field=form.paper_size wrapper_class="mb-0" %}</div>
+            <div class="col-6">{% include "components/field.html" with field=form.binding wrapper_class="mb-0" %}</div>
+            <div class="col-12">{% include "components/field.html" with field=form.instructions wrapper_class="mb-0" %}</div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    {# ---------- 3. Shop ---------- #}
+    <div class="card mb-3">
+      <div class="card-header">3. Choose a shop</div>
+      <div class="card-body d-grid gap-2" role="radiogroup" aria-label="Print shop">
+        {% for e in form.shop.errors %}<div class="alert alert-danger py-2 small mb-0">{{ e }}</div>{% endfor %}
+        {% for opt in options %}
+          <div class="choice shop-option">
+            <input type="radio" name="shop" id="shop-{{ opt.shop.pk }}" value="{{ opt.shop.pk }}"
+                   {% if not opt.open %}disabled{% elif form.shop.value|stringformat:"s" == opt.shop.pk|stringformat:"s" %}checked{% endif %}>
+            <label for="shop-{{ opt.shop.pk }}">
+              <div class="d-flex justify-content-between gap-3">
+                <div class="min-w-0">
+                  <div class="fw-semibold text-body">{{ opt.shop.name }}</div>
+                  <div class="small text-muted">{{ opt.shop.location }}</div>
+                  <div class="small text-muted">
+                    {% if opt.open %}{{ opt.pending }} in queue{% if opt.turnaround %} · ready in ~{{ opt.turnaround }} min (approx.){% endif %}
+                    {% else %}<span class="text-danger">Closed now{% if opt.shop.availability_note %} — {{ opt.shop.availability_note }}{% endif %}</span>{% endif %}
+                  </div>
+                </div>
+                {% if opt.price is not None %}<div class="price tabular flex-shrink-0" data-price-for="{{ opt.shop.pk }}">{{ opt.price|money }}</div>{% endif %}
+              </div>
+            </label>
+          </div>
+        {% empty %}
+          {% include "components/empty.html" with icon="store" title="No shops available right now" %}
+        {% endfor %}
+        <div class="small text-muted">Pay in cash when you collect.</div>
+      </div>
+    </div>
+
+    <div class="sticky-action">
+      <button class="btn btn-primary btn-lg w-100" type="submit" data-loading="Sending…" data-submit-label>
+        <i data-lucide="send"></i> Send order
+      </button>
+    </div>
+  </form>
+  {% endif %}
+</div></div>
+{% endblock %}

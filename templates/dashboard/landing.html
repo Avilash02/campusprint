@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Print from your phone{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="text-center py-4 py-md-5">
+    <h1 class="display-6 fw-bold mb-3">Skip the queue at the Xerox shop.</h1>
+    <p class="lead text-muted mb-4">Upload your document, choose print settings and a campus shop, then collect when it’s ready.</p>
+    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+      <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}?next={% url 'orders:new' %}"><i data-lucide="upload"></i> Start a print order</a>
+      <a class="btn btn-outline-secondary btn-lg" href="{% url 'accounts:login' %}">I have an account</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-5 text-center">
+    <div class="col-4"><div class="small-caps mb-1">Step 1</div><div class="fw-semibold">Upload</div><div class="small text-muted">PDF, JPG or PNG</div></div>
+    <div class="col-4"><div class="small-caps mb-1">Step 2</div><div class="fw-semibold">Choose settings</div><div class="small text-muted">Copies, colour, binding</div></div>
+    <div class="col-4"><div class="small-caps mb-1">Step 3</div><div class="fw-semibold">Collect</div><div class="small text-muted">Show your code</div></div>
+  </div>
+
+  <h2 class="mb-3">Campus print shops</h2>
+  <div class="card">
+    {% for shop in shops %}
+      <div class="list-row">
+        <div>
+          <div class="fw-semibold">{{ shop.name }}</div>
+          <div class="small text-muted"><i data-lucide="map-pin" class="icon-sm"></i> {{ shop.location }}{% if shop.hours_display %} · {{ shop.hours_display }}{% endif %}</div>
+        </div>
+        {% if shop.can_take_orders %}<span class="status status-success">Open</span>{% else %}<span class="status status-neutral">Not taking orders</span>{% endif %}
+      </div>
+    {% empty %}
+      {% include "components/empty.html" with icon="store" title="No shops yet" text="Shops will appear here once the administrator adds them." %}
+    {% endfor %}
+  </div>
+</div></div>
+{% endblock %}

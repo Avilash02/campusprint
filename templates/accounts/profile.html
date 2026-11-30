@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+  <h1 class="mb-4">Profile</h1>
+  <div class="card"><div class="card-body">
+    <dl class="dl-grid mb-4">
+      <dt>Email</dt><dd>{{ user.email }}</dd>
+      <dt>Role</dt><dd>{{ user.get_role_display }}</dd>
+      {% if user.student_profile %}<dt>USN</dt><dd>{{ user.student_profile.usn }}</dd>{% endif %}
+      {% if user.shop %}<dt>Shop</dt><dd>{{ user.shop.name }}</dd>{% endif %}
+    </dl>
+    <form method="post">{% csrf_token %}
+      {% for f in form %}{% include "components/field.html" with field=f %}{% endfor %}
+      <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Change password</a></div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-sm-9 col-md-6 col-lg-4">
+  <h1 class="mb-1">Log in</h1>
+  <p class="text-muted mb-4">Welcome back to CampusPrint.</p>
+  <div class="card card-elevated"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "components/form_errors.html" %}
+      {% include "components/field.html" with field=form.email %}
+      {% include "components/field.html" with field=form.password %}
+      <button class="btn btn-primary w-100 btn-lg" type="submit" data-loading="Logging in…">Log in</button>
+    </form>
+  </div></div>
+  <p class="text-center text-muted small mt-3">Students can log in with their USN. New student? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+</div></div>
+{% endblock %}

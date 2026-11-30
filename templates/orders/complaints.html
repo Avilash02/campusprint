@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="mb-1">Help &amp; complaints</h1>
+  <p class="text-muted">Something went wrong with an order? Tell the CampusPrint administrator.</p>
+  <div class="card mb-4"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}
+      {% for f in form %}{% include "components/field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </div></div>
+  <h2 class="mb-2">Your complaints</h2>
+  <div class="card">
+    {% for c in complaints %}
+      <div class="list-row align-items-start">
+        <div>
+          <div class="fw-semibold">{{ c.subject }}</div>
+          <div class="small text-muted">{% if c.order %}{{ c.order.order_number }} · {% endif %}{{ c.created_at|date:"d M Y" }}</div>
+          {% if c.admin_response %}<div class="small mt-2 p-2 rounded" style="background:var(--cp-primary-soft)"><strong>Response:</strong> {{ c.admin_response }}</div>{% endif %}
+        </div>
+        {% status_badge c.status c.get_status_display %}
+      </div>
+    {% empty %}
+      {% include "components/empty.html" with icon="life-buoy" title="No complaints" text="We hope it stays that way!" %}
+    {% endfor %}
+  </div>
+</div></div>
+{% endblock %}

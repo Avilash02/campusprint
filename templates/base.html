@@ -1,0 +1,93 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <title>{% block title %}CampusPrint{% endblock %} · CampusPrint</title>
+  <link href="{% static 'vendor/inter/inter.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body data-currency="{{ CURRENCY }}">
+<a class="visually-hidden-focusable p-2" href="#main">Skip to content</a>
+<nav class="navbar navbar-expand-lg cp-nav no-print">
+  <div class="container">
+    <a class="navbar-brand" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'dashboard:landing' %}{% endif %}">
+      <span class="brand-mark"><i data-lucide="printer" class="icon-sm"></i></span> CampusPrint
+    </a>
+    {% if user.is_authenticated %}
+      <div class="d-flex align-items-center gap-1 order-lg-last">
+        <a href="{% url 'notifications:list' %}" class="nav-link bell px-2" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}" data-unread-url="{% url 'notifications:unread' %}">
+          <i data-lucide="bell"></i>{% if unread_notification_count %}<span class="dot">{% if unread_notification_count > 9 %}9+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}
+        </a>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+            <i data-lucide="user" class="icon-sm"></i><span class="d-none d-sm-inline">{{ user.first_name|default:user.email }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">{{ user.email }}<br>{{ user.get_role_display }}</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">Change password</a></li>
+            <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item">Log out</button></form></li>
+          </ul>
+        </div>
+        <button class="navbar-toggler border-0 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainnav" aria-controls="mainnav" aria-expanded="false" aria-label="Toggle navigation">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+      <div class="collapse navbar-collapse" id="mainnav">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1 mt-2 mt-lg-0">
+          {% if user.is_campus_admin %}
+            <li class="nav-item"><a class="nav-link {% if request.path == '/manage/' %}active{% endif %}" href="{% url 'dashboard:admin_home' %}">Overview</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/manage/shops' '/manage/qr' '/manage/shopkeepers' %}" href="{% url 'dashboard:admin_shops' %}">Shops</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/manage/students' %}" href="{% url 'dashboard:admin_students' %}">Students</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/manage/orders' %}" href="{% url 'dashboard:admin_orders' %}">Orders</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/manage/complaints' %}" href="{% url 'dashboard:admin_complaints' %}">Complaints</a></li>
+          {% elif user.is_shopkeeper %}
+            <li class="nav-item"><a class="nav-link {% active '/shop/orders' %}{% if request.path == '/shop/' %}active{% endif %}" href="{% url 'shopkeeper:dashboard' %}">Orders</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/shop/pricing' %}" href="{% url 'shopkeeper:pricing' %}">Pricing</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/shop/settings' %}" href="{% url 'shopkeeper:settings' %}">My shop</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link {% active '/dashboard' %}" href="{% url 'dashboard:home' %}">Home</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/orders/new' %}" href="{% url 'orders:new' %}">New order</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/orders/history' %}" href="{% url 'orders:history' %}">My orders</a></li>
+            <li class="nav-item"><a class="nav-link {% active '/orders/complaints' %}" href="{% url 'orders:complaints' %}">Help</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:login' %}">Log in</a>
+        <a class="btn btn-sm btn-primary" href="{% url 'accounts:register' %}">Sign up</a>
+      </div>
+    {% endif %}
+  </div>
+</nav>
+
+<main id="main" class="py-4">
+  <div class="container {% block container_class %}{% endblock %}">
+    {% if messages %}
+      <div class="mb-3" role="status" aria-live="polite">
+        {% for m in messages %}
+          <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags|default:'info' }}{% endif %} alert-dismissible fade show py-2 px-3 mb-2 d-flex gap-2 align-items-start">
+            <i data-lucide="{% if m.tags == 'success' %}check-circle-2{% elif m.tags == 'error' %}alert-circle{% elif m.tags == 'warning' %}alert-triangle{% else %}info{% endif %}" class="icon-sm mt-1 flex-shrink-0"></i>
+            <div class="flex-grow-1">{{ m }}</div>
+            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer class="cp-footer no-print"><div class="container">CampusPrint · Campus printing made simple</div></footer>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/lucide/lucide.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Pricing{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="mb-1">Pricing</h1>
+  <p class="text-muted">Prices are per printed side on A4 paper. Estimates for new orders use these rates; you can always adjust a quotation.</p>
+  {% if is_new %}<div class="alert alert-warning small">Save your prices to start receiving orders.</div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="card mb-3"><div class="card-header">Printing (per side)</div><div class="card-body"><div class="row">
+      <div class="col-sm-6">{% include "components/field.html" with field=form.bw_single_side %}</div>
+      <div class="col-sm-6">{% include "components/field.html" with field=form.colour_single_side %}</div>
+      <div class="col-sm-6">{% include "components/field.html" with field=form.bw_double_side %}</div>
+      <div class="col-sm-6">{% include "components/field.html" with field=form.colour_double_side %}</div>
+    </div></div></div>
+    <div class="card mb-3"><div class="card-header">Paper size</div><div class="card-body"><div class="row">
+      <div class="col-sm-6">{% include "components/field.html" with field=form.a3_multiplier %}</div>
+      <div class="col-sm-6">{% include "components/field.html" with field=form.letter_multiplier %}</div>
+      <div class="col-12 form-text mt-0">Example: a multiplier of 2.00 makes an A3 page cost twice the A4 price.</div>
+    </div></div></div>
+    <div class="card mb-3"><div class="card-header">Binding &amp; extras</div><div class="card-body"><div class="row">
+      <div class="col-sm-4">{% include "components/field.html" with field=form.stapling_charge %}</div>
+      <div class="col-sm-4">{% include "components/field.html" with field=form.spiral_binding_charge %}</div>
+      <div class="col-sm-4">{% include "components/field.html" with field=form.service_charge %}</div>
+    </div></div></div>
+    <button class="btn btn-primary btn-lg" type="submit">Save prices</button>
+  </form>
+</div></div>
+{% endblock %}

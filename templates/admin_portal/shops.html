@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Shops{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">Shops</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_shopkeeper_new' %}"><i data-lucide="user-plus"></i> Add shopkeeper</a>
+    <a class="btn btn-primary" href="{% url 'dashboard:admin_shop_new' %}"><i data-lucide="plus"></i> Add shop</a>
+  </div>
+</div>
+<div class="card mb-3"><div class="table-responsive"><table class="table">
+  <thead><tr><th>Shop</th><th>Shopkeeper</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for s in shops %}
+    <tr>
+      <td><div class="fw-semibold">{{ s.name }}</div><div class="small text-muted">{{ s.location }}</div></td>
+      <td>
+        {% for sp in s.shopkeepers.all %}
+          <div class="small d-flex align-items-center gap-2">
+            <span class="{% if not sp.user.is_active %}text-muted text-decoration-line-through{% endif %}">{{ sp.user }}</span>
+            <a class="text-muted" href="{% url 'dashboard:admin_shopkeeper_assign' sp.pk %}">change</a>
+            <form method="post" action="{% url 'dashboard:admin_user_toggle' sp.user.pk %}">{% csrf_token %}
+              <input type="hidden" name="back" value="{% url 'dashboard:admin_shops' %}">
+              <button class="btn btn-link btn-sm p-0 text-muted" type="submit">{% if sp.user.is_active %}disable login{% else %}enable login{% endif %}</button>
+            </form>
+          </div>
+        {% empty %}<a class="small" href="{% url 'dashboard:admin_shopkeeper_new' %}?shop={{ s.pk }}">Add shopkeeper</a>{% endfor %}
+      </td>
+      <td>{% if not s.is_active %}<span class="status status-neutral">Hidden</span>{% elif s.is_accepting_orders %}<span class="status status-success">Open</span>{% else %}<span class="status status-warning">Paused</span>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:admin_shop_qr' s.pk %}"><i data-lucide="qr-code" class="icon-sm"></i> QR</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:admin_shop_edit' s.pk %}">Edit</a>
+        <form class="d-inline" method="post" action="{% url 'dashboard:admin_shop_toggle' s.pk %}">{% csrf_token %}
+          <button class="btn btn-sm {% if s.is_active %}btn-outline-danger{% else %}btn-soft{% endif %}" type="submit"
+            {% if s.is_active %}data-confirm="Hide {{ s.name }} from students?"{% endif %}>{% if s.is_active %}Hide{% else %}Show{% endif %}</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="4">{% include "components/empty.html" with icon="store" title="No shops yet" text="Add the first campus Xerox shop." %}</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% if unassigned %}
+  <div class="alert alert-warning">Shopkeepers without a shop:
+    {% for sp in unassigned %}<a href="{% url 'dashboard:admin_shopkeeper_assign' sp.pk %}">{{ sp.user }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="small-caps mb-2">Error {{ code }}</div>
+  <h1 class="mb-2">{{ title }}</h1>
+  <p class="text-muted mb-4">{% if code == 500 %}Please try again in a moment. If it keeps happening, contact the administrator.{% elif code == 403 %}Your account can’t open this page.{% else %}The link may be wrong or the item may have been removed.{% endif %}</p>
+  <a class="btn btn-primary" href="/">Go to home</a>
+</div>
+{% endblock %}
